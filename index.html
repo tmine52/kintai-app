@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>勤怠管理</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ローディング画面 -->
+  <div id="screen-loading" class="screen active">
+    <div class="loading-spinner"></div>
+    <p>読み込み中...</p>
+  </div>
+
+  <!-- ログイン画面 -->
+  <div id="screen-login" class="screen">
+    <div class="card">
+      <h1 class="app-title">勤怠管理</h1>
+      <input type="text" id="login-employee-id" placeholder="社員ID" autocomplete="off">
+      <input type="password" id="login-pin" placeholder="PIN（6桁）" maxlength="6">
+      <button id="btn-login" class="btn-primary">ログイン</button>
+      <p id="login-error" class="error-text"></p>
+    </div>
+  </div>
+
+  <!-- 従業員ホーム画面 -->
+  <div id="screen-employee-home" class="screen">
+    <header class="app-header">
+      <span id="emp-name-header"></span>
+      <button id="btn-logout" class="btn-text">ログアウト</button>
+    </header>
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-screen="employee-home">ホーム</button>
+      <button class="nav-btn" data-screen="employee-leave">有給</button>
+      <button class="nav-btn" data-screen="employee-correction">修正</button>
+      <button class="nav-btn" data-screen="employee-history">履歴</button>
+      <button class="nav-btn" data-screen="employee-notifications">
+        通知<span id="notif-badge" class="badge hidden">0</span>
+      </button>
+    </nav>
+    <main class="content">
+      <div class="overtime-bar">
+        <span>今月の残業</span>
+        <span id="overtime-display">--H / 40H</span>
+      </div>
+      <div class="clock-section">
+        <p id="current-time" class="current-time"></p>
+        <button id="btn-clock-in" class="btn-clock btn-clock-in">出勤</button>
+        <button id="btn-clock-out" class="btn-clock btn-clock-out hidden">退勤</button>
+      </div>
+      <p id="clock-status" class="status-text"></p>
+      <p id="clock-error" class="error-text"></p>
+    </main>
+  </div>
+
+  <!-- 従業員有給申請画面 -->
+  <div id="screen-employee-leave" class="screen">
+    <header class="app-header"><h2>有給申請</h2></header>
+    <nav class="bottom-nav">
+      <button class="nav-btn" data-screen="employee-home">ホーム</button>
+      <button class="nav-btn active" data-screen="employee-leave">有給</button>
+      <button class="nav-btn" data-screen="employee-correction">修正</button>
+      <button class="nav-btn" data-screen="employee-history">履歴</button>
+      <button class="nav-btn" data-screen="employee-notifications">通知</button>
+    </nav>
+    <main class="content">
+      <div class="card">
+        <label>取得希望日</label>
+        <input type="date" id="leave-date">
+        <label>理由</label>
+        <textarea id="leave-reason" rows="3" placeholder="申請理由を入力"></textarea>
+        <button id="btn-submit-leave" class="btn-primary">申請する</button>
+        <p id="leave-error" class="error-text"></p>
+        <p id="leave-success" class="success-text"></p>
+      </div>
+    </main>
+  </div>
+
+  <!-- 従業員打刻修正申請画面 -->
+  <div id="screen-employee-correction" class="screen">
+    <header class="app-header"><h2>打刻修正申請</h2></header>
+    <nav class="bottom-nav">
+      <button class="nav-btn" data-screen="employee-home">ホーム</button>
+      <button class="nav-btn" data-screen="employee-leave">有給</button>
+      <button class="nav-btn active" data-screen="employee-correction">修正</button>
+      <button class="nav-btn" data-screen="employee-history">履歴</button>
+      <button class="nav-btn" data-screen="employee-notifications">通知</button>
+    </nav>
+    <main class="content">
+      <div class="card">
+        <label>対象日</label>
+        <input type="date" id="correction-date">
+        <label>正しい出勤時刻</label>
+        <input type="time" id="correction-clock-in">
+        <label>正しい退勤時刻</label>
+        <input type="time" id="correction-clock-out">
+        <label>理由</label>
+        <textarea id="correction-reason" rows="3" placeholder="修正理由を入力"></textarea>
+        <button id="btn-submit-correction" class="btn-primary">申請する</button>
+        <p id="correction-error" class="error-text"></p>
+        <p id="correction-success" class="success-text"></p>
+      </div>
+    </main>
+  </div>
+
+  <!-- 従業員申請履歴画面 -->
+  <div id="screen-employee-history" class="screen">
+    <header class="app-header"><h2>申請履歴</h2></header>
+    <nav class="bottom-nav">
+      <button class="nav-btn" data-screen="employee-home">ホーム</button>
+      <button class="nav-btn" data-screen="employee-leave">有給</button>
+      <button class="nav-btn" data-screen="employee-correction">修正</button>
+      <button class="nav-btn active" data-screen="employee-history">履歴</button>
+      <button class="nav-btn" data-screen="employee-notifications">通知</button>
+    </nav>
+    <main class="content">
+      <h3>有給申請</h3>
+      <div id="leave-history-list"></div>
+      <h3>打刻修正申請</h3>
+      <div id="correction-history-list"></div>
+    </main>
+  </div>
+
+  <!-- 従業員通知画面 -->
+  <div id="screen-employee-notifications" class="screen">
+    <header class="app-header"><h2>通知</h2></header>
+    <nav class="bottom-nav">
+      <button class="nav-btn" data-screen="employee-home">ホーム</button>
+      <button class="nav-btn" data-screen="employee-leave">有給</button>
+      <button class="nav-btn" data-screen="employee-correction">修正</button>
+      <button class="nav-btn" data-screen="employee-history">履歴</button>
+      <button class="nav-btn active" data-screen="employee-notifications">通知</button>
+    </nav>
+    <main class="content">
+      <div id="notifications-list"></div>
+    </main>
+  </div>
+
+  <!-- 管理者ホーム（勤怠一覧）画面 -->
+  <div id="screen-admin-attendance" class="screen">
+    <header class="app-header">
+      <span>管理者メニュー</span>
+      <button id="btn-admin-logout" class="btn-text">ログアウト</button>
+    </header>
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-screen="admin-attendance">勤怠</button>
+      <button class="nav-btn" data-screen="admin-leave">有給</button>
+      <button class="nav-btn" data-screen="admin-correction">修正</button>
+      <button class="nav-btn" data-screen="admin-settings">設定</button>
+      <button class="nav-btn" data-screen="admin-accounts">従業員</button>
+    </nav>
+    <main class="content">
+      <div class="filter-row">
+        <input type="date" id="attendance-date-filter">
+        <button id="btn-filter-attendance" class="btn-secondary">絞り込み</button>
+      </div>
+      <div id="attendance-list"></div>
+    </main>
+  </div>
+
+  <!-- 管理者有給承認画面 -->
+  <div id="screen-admin-leave" class="screen">
+    <header class="app-header"><h2>有給承認</h2></header>
+    <nav class="bottom-nav">
+      <button class="nav-btn" data-screen="admin-attendance">勤怠</button>
+      <button class="nav-btn active" data-screen="admin-leave">有給</button>
+      <button class="nav-btn" data-screen="admin-correction">修正</button>
+      <button class="nav-btn" data-screen="admin-settings">設定</button>
+      <button class="nav-btn" data-screen="admin-accounts">従業員</button>
+    </nav>
+    <main class="content">
+      <div id="admin-leave-list"></div>
+    </main>
+  </div>
+
+  <!-- 管理者打刻修正承認画面 -->
+  <div id="screen-admin-correction" class="screen">
+    <header class="app-header"><h2>打刻修正承認</h2></header>
+    <nav class="bottom-nav">
+      <button class="nav-btn" data-screen="admin-attendance">勤怠</button>
+      <button class="nav-btn" data-screen="admin-leave">有給</button>
+      <button class="nav-btn active" data-screen="admin-correction">修正</button>
+      <button class="nav-btn" data-screen="admin-settings">設定</button>
+      <button class="nav-btn" data-screen="admin-accounts">従業員</button>
+    </nav>
+    <main class="content">
+      <div id="admin-correction-list"></div>
+    </main>
+  </div>
+
+  <!-- 管理者設定画面 -->
+  <div id="screen-admin-settings" class="screen">
+    <header class="app-header"><h2>設定</h2></header>
+    <nav class="bottom-nav">
+      <button class="nav-btn" data-screen="admin-attendance">勤怠</button>
+      <button class="nav-btn" data-screen="admin-leave">有給</button>
+      <button class="nav-btn" data-screen="admin-correction">修正</button>
+      <button class="nav-btn active" data-screen="admin-settings">設定</button>
+      <button class="nav-btn" data-screen="admin-accounts">従業員</button>
+    </nav>
+    <main class="content">
+      <div class="card">
+        <label>月間残業上限（時間）</label>
+        <input type="number" id="setting-overtime-limit" min="1" max="80">
+        <label>管理者メールアドレス</label>
+        <input type="email" id="setting-admin-email">
+        <button id="btn-save-settings" class="btn-primary">保存</button>
+        <p id="settings-success" class="success-text"></p>
+      </div>
+    </main>
+  </div>
+
+  <!-- 管理者アカウント管理画面 -->
+  <div id="screen-admin-accounts" class="screen">
+    <header class="app-header"><h2>従業員管理</h2></header>
+    <nav class="bottom-nav">
+      <button class="nav-btn" data-screen="admin-attendance">勤怠</button>
+      <button class="nav-btn" data-screen="admin-leave">有給</button>
+      <button class="nav-btn" data-screen="admin-correction">修正</button>
+      <button class="nav-btn" data-screen="admin-settings">設定</button>
+      <button class="nav-btn active" data-screen="admin-accounts">従業員</button>
+    </nav>
+    <main class="content">
+      <div id="accounts-list"></div>
+      <div class="card" style="margin-top:1rem">
+        <h3>新規従業員追加</h3>
+        <input type="text" id="new-emp-id" placeholder="社員ID">
+        <input type="text" id="new-emp-name" placeholder="氏名">
+        <input type="email" id="new-emp-email" placeholder="メールアドレス">
+        <input type="text" id="new-emp-pin" placeholder="PIN（6桁）" maxlength="6">
+        <input type="number" id="new-emp-hours" placeholder="所定労働時間（例：8）" step="0.5">
+        <button id="btn-add-employee" class="btn-primary">追加</button>
+        <p id="add-employee-error" class="error-text"></p>
+        <p id="add-employee-success" class="success-text"></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/employee.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
