@@ -40,7 +40,7 @@ const App = (() => {
   }
 
   function initLogin() {
-    document.getElementById('btn-login').addEventListener('click', async () => {
+    document.getElementById('btn-login').onclick = async () => {
       const empId = document.getElementById('login-employee-id').value.trim();
       const pin   = document.getElementById('login-pin').value.trim();
       const errEl = document.getElementById('login-error');
@@ -70,11 +70,11 @@ const App = (() => {
         showScreen('employee-home');
         Employee.init();
       }
-    });
+    };
 
-    document.getElementById('login-pin').addEventListener('keydown', e => {
+    document.getElementById('login-pin').onkeydown = e => {
       if (e.key === 'Enter') document.getElementById('btn-login').click();
-    });
+    };
   }
 
   document.addEventListener('click', e => {

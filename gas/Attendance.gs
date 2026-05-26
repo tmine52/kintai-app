@@ -54,7 +54,7 @@ function handleClockOut(data) {
   const monthlyOvertime = getMonthlyOvertimeHours(String(emp.employee_id));
   const limitHours = Number(getSetting('overtime_limit_monthly')) || 40;
 
-  if (monthlyOvertime + overtimeHours >= limitHours) {
+  if (monthlyOvertime + overtimeHours > limitHours) {
     return errorResponse(`今月の残業上限（${limitHours}H）に達します。管理者に連絡してください。`);
   }
 
