@@ -1,1 +1,1 @@
-# 勤怠管理PWA
+# kintai-app
