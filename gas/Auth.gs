@@ -1,6 +1,7 @@
 function handleLogin(data) {
   const { employee_id, pin } = data;
   if (!employee_id || !pin) return errorResponse('社員IDとPINを入力してください');
+  if (!/^\d{6}$/.test(String(pin))) return errorResponse('PINは6桁の数字を入力してください');
 
   const sheet = getSheet(SHEETS.EMPLOYEE);
   const employees = sheetToObjects(sheet);
@@ -81,6 +82,8 @@ function handleAddEmployee(data) {
   const admin = validateToken(token);
   if (!admin || admin.role !== 'admin') return errorResponse('権限がありません');
 
+  if (!/^\d{6}$/.test(String(employee.pin))) return errorResponse('PINは6桁の数字で設定してください');
+
   const sheet = getSheet(SHEETS.EMPLOYEE);
   appendRow(sheet, {
     workspace_id: WORKSPACE_ID,
@@ -108,6 +111,10 @@ function handleUpdateEmployee(data) {
   const employees = sheetToObjects(sheet);
   const empIdx = employees.findIndex(e => String(e.employee_id) === String(employee_id));
   if (empIdx === -1) return errorResponse('社員が見つかりません');
+
+  if (updates.pin !== undefined && !/^\d{6}$/.test(String(updates.pin))) {
+    return errorResponse('PINは6桁の数字で設定してください');
+  }
 
   const allowed = ['pin', 'scheduled_hours', 'active', 'name', 'email'];
   const filtered = {};
